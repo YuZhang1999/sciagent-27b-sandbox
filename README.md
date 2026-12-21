@@ -169,9 +169,9 @@ The image is distributed as a tar archive, split into parts on both platforms. T
 
 Repository / 仓库：<https://www.modelscope.cn/models/yuzhang1999/sciagent-27b-sandbox>
 
-Parts `part-00` … `part-06` are 4 GiB (4,294,967,296 bytes) each; `part-07` is 2.52 GiB (2,709,782,528 bytes). `reassemble.sh` performs steps 3–5 below.
+Parts `part-00` … `part-06` are 4 GiB (4,294,967,296 bytes) each; `part-07` is 2.52 GiB (2,709,782,528 bytes). `reassemble.sh` runs the concatenation, checksum and `docker load` steps shown below.
 
-`part-00` 至 `part-06` 每卷 4 GiB（4,294,967,296 字节），`part-07` 为 2.52 GiB（2,709,782,528 字节）。`reassemble.sh` 执行下列第 3–5 步。
+`part-00` 至 `part-06` 每卷 4 GiB（4,294,967,296 字节），`part-07` 为 2.52 GiB（2,709,782,528 字节）。`reassemble.sh` 执行下列拼接、校验与 `docker load` 三步。
 
 ```bash
 modelscope download --model yuzhang1999/sciagent-27b-sandbox --local_dir sciagent-27b
