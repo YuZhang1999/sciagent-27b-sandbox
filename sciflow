@@ -1,0 +1,44 @@
+#!/bin/bash
+# sciflow — unified entry point of the SciAgent-27B agent inside the container.
+#
+#   sciflow doctor
+#   sciflow list-tools
+#   sciflow run "用 QE 计算锐钛矿 TiO2 的 PBE 带隙" --rounds 4
+#   sciflow eval --bench 800
+#
+# The model weights are NOT in the image (they are 52 GB). Point the CLI at them:
+#   merged (single directory) : SCIFLOW_MODEL=/models/Qwen3.8-27B-Photocatalysis-Final
+#   lossless (base + LoRA)    : SCIFLOW_BASE=/models/Qwen3.8-27B
+#                               SCIFLOW_LORA=/models/Qwen3.8-27B-Photocatalysis-Final-YaRN1M-base/adapter
+# fetch_model.sh downloads them for you.
+set -u
+source /opt/sciagent/activate.sh >/dev/null 2>&1 || true
+# Prefer the interpreter the paper's evaluation used (vllm 0.19.1 / torch 2.10),
+# falling back to the conda base env (vllm 0.11) if it is not installed.
+if [ -z "${SCIFLOW_PY:-}" ]; then
+    if [ -x /root/autodl-tmp/venv_grpo/bin/python ]; then
+        PY=/root/autodl-tmp/venv_grpo/bin/python
+    else
+        PY=/root/miniconda3/bin/python
+    fi
+else
+    PY=$SCIFLOW_PY
+fi
+MODEL_ROOT=${SCIFLOW_MODEL_ROOT:-/models}
+MERGED="$MODEL_ROOT/Qwen3.8-27B-Photocatalysis-Final"
+BASE="$MODEL_ROOT/Qwen3.8-27B"
+ADAPTER="$MODEL_ROOT/Qwen3.8-27B-Photocatalysis-Final-YaRN1M-base/adapter"
+
+# Auto-detect the weights if the user has not overridden them.
+if [ -z "${SCIFLOW_MODEL:-}" ] && [ -f "$MERGED/config.json" ]; then
+    export SCIFLOW_MODEL="$MERGED"
+fi
+if [ -z "${SCIFLOW_BASE:-}" ] && [ -f "$BASE/config.json" ]; then
+    export SCIFLOW_BASE="$BASE"
+fi
+if [ -z "${SCIFLOW_LORA:-}" ] && [ -f "$ADAPTER/adapter_config.json" ]; then
+    export SCIFLOW_LORA="$ADAPTER"
+fi
+export SCIFLOW_MAX_LORA_RANK=${SCIFLOW_MAX_LORA_RANK:-32}
+
+exec "$PY" /root/autodl-tmp/agent/harness/sciflow_cli.py "$@"
